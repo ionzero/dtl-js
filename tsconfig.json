@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "strict": true,
+        "noEmit": true,
+        "target": "es2022",
+        "module": "nodenext",
+        "types": [],
+        "lib": ["es2022", "dom"]
+    },
+    "files": ["types/check.ts"]
+}

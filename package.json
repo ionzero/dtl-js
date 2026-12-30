@@ -1,0 +1,35 @@
+{
+    "name": "dtl-js",
+    "version": "7.0.0",
+    "description": "DTL, the Data Transformation Language, for Node and browsers",
+    "homepage": "https://getdtl.org/",
+    "repository": "github:ionzero/dtl-js",
+    "author": "Jay Kuri",
+    "license": "LGPL-2.1-or-later",
+    "keywords": ["dtl", "data transformation", "json templates", "etl", "json", "csv", "transform"],
+    "engines": { "node": ">=20" },
+    "types": "./types/index.d.ts",
+    "main": "./dist/node.cjs",
+    "exports": {
+        ".": {
+            "types": "./types/index.d.ts",
+            "browser": "./dist/browser.js",
+            "node": { "import": "./dist/node.mjs", "require": "./dist/node.cjs" },
+            "default": "./dist/browser.js"
+        },
+        "./inline": { "types": "./types/index.d.ts", "default": "./dist/inline.js" },
+        "./dtl.wasm": "./dist/dtl.wasm",
+        "./package.json": "./package.json"
+    },
+    "files": ["dist/", "types/index.d.ts", "README.md", "LICENSE"],
+    "scripts": {
+        "build": "./build.sh",
+        "check-types": "tsc",
+        "test": "node --expose-gc --test"
+    },
+    "devDependencies": {
+        "binaryen": "^134.0.0",
+        "esbuild": "^0.28.0",
+        "typescript": "^7.1.0"
+    }
+}

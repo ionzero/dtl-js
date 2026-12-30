@@ -1,0 +1,46 @@
+# Builds the package when a version is tagged, such as v7.0.0, and puts it on npm. The
+# version of dtl-rs in core/Cargo.toml must be on crates.io first.
+#
+# npm has to know this workflow: add it as a "trusted publisher" of dtl-js, with the
+# environment npm. Then there is no password to keep. If that environment has a required
+# reviewer, GitHub asks before anything is published.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      # Lets npm see which workflow this is.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      # Node 24 has an npm that knows trusted publishers.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag is the version in the source
+        run: test "$(node --print 'require("./package.json").version')" = "${GITHUB_REF_NAME#v}"
+      - run: rustup target add wasm32-wasip1
+      - run: .github/install-wasi-sdk.sh "$RUNNER_TEMP/wasi-sdk"
+      - run: npm ci
+      - run: WASI_SDK="$RUNNER_TEMP/wasi-sdk" ./build.sh
+      - run: npm run check-types
+      - run: npm test
+      # A version with a hyphen is not finished. Without a tag of its own, everyone
+      # would get it.
+      - name: Publish
+        run: |
+          case "$GITHUB_REF_NAME" in
+              *-*) npm publish --tag next ;;
+              *) npm publish ;;
+          esac
