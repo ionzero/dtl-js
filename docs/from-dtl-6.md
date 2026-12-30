@@ -20,7 +20,7 @@ npm install dtl-js@7 dtl6@npm:dtl-js@6
 
 The vast majority of DTL is unchanged, but there are some edge cases that you may need to know about.
 These are primarily things that were not meant to work in previous versions, yet did due to implementation
-details, bugs, or accidental javascirpt behavior slipping through. We provide them here to assist with 
+details, bugs, or accidental JavaScript behavior slipping through. We provide them here to assist with 
 conversion.
 
 The [specification](https://github.com/ionzero/dtl/blob/master/docs/specification.md#changes-from-dtl-60)

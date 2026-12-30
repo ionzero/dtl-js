@@ -9,8 +9,8 @@ are also there.
 
 1. Install Node 22 or later, and Rust.
 2. Add the WebAssembly target to Rust: `rustup target add wasm32-wasip1`.
-3. Install the [WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases), version 24. Set
-   `WASI_SDK` to its folder.
+3. Install the [WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases), version 35 or
+   later. Set `WASI_SDK` to its folder.
 4. Put the `dtl` repository in the same folder as this repository.
 5. Build the package and test it:
 

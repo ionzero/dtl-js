@@ -3,9 +3,12 @@
 #
 # Gets the WASI SDK for the workflows, which run on Linux with an x86-64 processor. The
 # checksum makes sure that it is always the same file.
+#
+# The workflows use the newest Rust, and its standard library needs the C library in the
+# SDK. If the linker says "undefined symbol" after an update of Rust, take a newer SDK.
 set -e
-version=24
-checksum=c6c38aab56e5de88adf6c1ebc9c3ae8da72f88ec2b656fb024eda8d4167a0bc5
+version=35
+checksum=92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72
 address=https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-$version
 name=wasi-sdk-$version.0-x86_64-linux.tar.gz
 
