@@ -44,6 +44,7 @@ const CHECKS = {
     bigint: check_flag,
     context: () => {},
     debug: check_function,
+    warn: check_function,
     clock: check_function,
     random: check_function,
 };
@@ -61,7 +62,7 @@ const REMOVED = {
 };
 
 // These are only used by JavaScript, and WebAssembly does not get them.
-const ONLY_HERE = ['bigint', 'context', 'debug', 'clock', 'random'];
+const ONLY_HERE = ['bigint', 'context', 'debug', 'warn', 'clock', 'random'];
 
 // Checks options, and puts them on top of others. An option that is undefined is the same
 // as one that is not there.

@@ -152,6 +152,7 @@ Give these options to `new DTL()` for all runs, or to `apply()` for one run.
 | `bigint` | `false` | Gives very large whole numbers as `BigInt` |
 | `context` | None | Data for your helpers |
 | `debug` | `console.log` | The function that gets the values of the helper `debug()` |
+| `warn` | `console.warn` | The function that gets warnings from dtl core if they occur |
 
 The type definitions of the package show the other options.
 

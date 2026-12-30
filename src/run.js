@@ -67,7 +67,7 @@ export class Run {
     }
 
     find_answer(subject, details) {
-        const { debug, clock, random } = this.options;
+        const { debug, warn, clock, random } = this.options;
         switch (subject) {
             case 'helper':
                 return this.call_helper(...details);
@@ -79,6 +79,9 @@ export class Run {
                 return this.host.keys(details[0]);
             case 'debug':
                 debug(...details);
+                return undefined;
+            case 'warn':
+                warn(details[0]);
                 return undefined;
             case 'clock':
                 return clock();

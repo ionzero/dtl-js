@@ -105,6 +105,11 @@ declare namespace DTL {
         context?: unknown;
         /** Gets what the helper debug() is given. console.log() if missing. */
         debug?: (label: string, value: any) => void;
+        /**
+         * Gets advice about transform issues identified by dtl-core. 
+         * Each piece comes once. console.warn() if missing.
+         */
+        warn?: (advice: string) => void;
         /** Gives the time that now() uses, in milliseconds since 1970. */
         clock?: () => number;
         /** Gives as many random bytes as it is asked for. */

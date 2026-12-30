@@ -69,6 +69,9 @@ pub fn with<T>(options: &Object, run: &Arc<Run>, body: impl FnOnce(&Options) -> 
     let debug = |label: &str, value: &Value| {
         run.ask(vec![Value::text("debug"), Value::text(label), value.clone()]);
     };
+    let warn = |advice: &str| {
+        run.ask(vec![Value::text("warn"), Value::text(advice)]);
+    };
     let clock = || {
         if !has_clock {
             return (usual.clock)();
@@ -95,6 +98,7 @@ pub fn with<T>(options: &Object, run: &Arc<Run>, body: impl FnOnce(&Options) -> 
         stop: &|| run.has_failed.load(Relaxed),
         data: Some(run),
         debug: &debug,
+        warn: &warn,
         clock: &clock,
         random: &random,
     })

@@ -70,6 +70,7 @@ test('wrong options are reported', () => {
         { max_value_size: -1 },
         { max_total_size: NaN },
         { debug: 1 },
+        { warn: 1 },
         { tetchy: 1 },
         { timezone: 1 },
         { time_limit: 1 },
@@ -92,6 +93,25 @@ test('options are for the engine or for one run', () => {
     assert.equal(engine.apply(1, clock), '05:30');
     assert.equal(engine.apply(1, clock, undefined, { timezone: 'UTC' }), '00:00');
     assert.equal(engine.apply(1, clock, undefined, { timezone: undefined }), '05:30');
+});
+
+test('old names work, and give a warning', () => {
+    const advice = '$index is deprecated, use @index: (: $index :)';
+    const seen = [];
+    const engine = new DTL({ warn: (text) => seen.push(text) });
+    const old = "(: map($. '(: $index :)') :)";
+    assert.deepEqual(engine.apply([5, 6], old), [0, 1]);
+    assert.deepEqual(engine.apply([5, 6], old), [0, 1]);
+    assert.deepEqual(seen, [advice]);
+    // Without a function, it goes to the console.
+    const usual = console.warn;
+    try {
+        console.warn = (text) => seen.push(text);
+        new DTL().apply([5], old);
+    } finally {
+        console.warn = usual;
+    }
+    assert.equal(seen[1], `DTL: ${advice}`);
 });
 
 test('the host provides time, chance and debugging', () => {

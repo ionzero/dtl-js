@@ -12,6 +12,7 @@ import { local_zone } from './zones.js';
 
 const DEFAULT_OPTIONS = {
     debug: (label, value) => console.log(label, value),
+    warn: (advice) => console.warn(`DTL: ${advice}`),
 };
 
 export class DTL {
