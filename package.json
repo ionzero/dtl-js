@@ -1,6 +1,6 @@
 {
     "name": "dtl-js",
-    "version": "7.0.0",
+    "version": "7.0.0-rc1",
     "description": "DTL, the Data Transformation Language, for Node and browsers",
     "homepage": "https://getdtl.org/",
     "repository": "github:ionzero/dtl-js",

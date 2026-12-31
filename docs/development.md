@@ -18,18 +18,26 @@ are also there.
 npm install && ./build.sh ../dtl && npm test && npm run check-types
 ```
 
-If you do not give a folder to `build.sh`, it uses the version of `dtl-rs` that is on crates.io.
+## The versions of the dependencies
+
+`core/Cargo.lock` has the exact version of each Rust package. It must be in the repository. If
+it is missing or incomplete, the release does not build, and `publish.sh` refuses to publish.
+
+Use the same versions as `dtl`. After the dependencies of `dtl` change:
+
+1. Copy its lock file: `cp ../dtl/Cargo.lock core/Cargo.lock`.
+2. Run `./build.sh ../dtl`. This removes what is not necessary, and adds what is missing.
+3. Examine the changes in the lock file, and commit it.
 
 ## Release a version
 
-Before you start, make sure that the version of `dtl-rs` is on crates.io.
+All packages of DTL are released together. The `dtl` repository has the instructions, in
+`docs/development.md`, and the scripts `set-version.py` and `publish.sh`.
 
-1. Change `version` in `package.json`, and the version of `dtl-rs` in `core/Cargo.toml`.
-2. Run `cargo update --manifest-path core/Cargo.toml` and `npm install`.
-3. Commit the changes, and the two lock files.
-4. Tag the commit, for example `v7.0.0`. GitHub then publishes the package on npm.
+A tag in this repository only makes a draft on the Releases page. GitHub cannot publish the
+package on npm. A person does that with `publish.sh`.
 
-A version with a hyphen, for example `7.0.0-beta.1`, gets the tag `next` on npm. Users get it
+A version with a hyphen, for example `7.0.0-rc1`, gets the tag `next` on npm. Users get it
 only with `npm install dtl-js@next`.
 
 ## Files

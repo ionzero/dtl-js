@@ -169,5 +169,6 @@ test('validate', () => {
 });
 
 test('version', () => {
-    assert.match(DTL.version, /^\d+\.\d+\.\d+$/);
+    const { version } = createRequire(import.meta.url)('../package.json');
+    assert.equal(DTL.version, version);
 });

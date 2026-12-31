@@ -1,46 +1,91 @@
-# Builds the package when a version is tagged, such as v7.0.0, and puts it on npm. The
-# version of dtl-rs in core/Cargo.toml must be on crates.io first.
+# Builds and tests the package when a version is tagged, such as v7.0.0 or
+# v7.0.0-rc1. This publishes nothing.
 #
-# npm has to know this workflow: add it as a "trusted publisher" of dtl-js, with the
-# environment npm. Then there is no password to keep. If that environment has a required
-# reviewer, GitHub asks before anything is published.
+# The result is a draft on the Releases page. To put it on npm, somebody runs publish.sh
+# in the dtl repository. GitHub has no password or permission for that.
+#
+# "Run workflow" on the Actions page is a rehearsal: the package is then below the summary
+# of the run, and there is no draft.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    # v7.0.0 and v7.0.0-rc1. A push of another tag starts nothing. This is not a regex: here
+    # a dot is only a dot.
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment: npm
-    permissions:
-      contents: read
-      # Lets npm see which workflow this is.
-      id-token: write
+    defaults:
+      run:
+        working-directory: dtl-js
     steps:
       - uses: actions/checkout@v7
-      # Node 24 has an npm that knows trusted publishers.
+        with:
+          path: dtl-js
+      # The DTL that belongs to this package. From its tag, so that all packages can be
+      # built and tested before one of them is published.
+      - name: Find the version of DTL
+        id: core
+        run: |
+          version=$(sed -n 's/^dtl = .*version = "\([^"]*\)".*/\1/p' core/Cargo.toml)
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: ionzero/dtl
+          ref: refs/tags/${{ steps.core.outputs.tag }}
+          path: dtl
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-      - name: Check that the tag is the version in the source
-        run: test "$(node --print 'require("./package.json").version')" = "${GITHUB_REF_NAME#v}"
       - run: rustup target add wasm32-wasip1
       - run: .github/install-wasi-sdk.sh "$RUNNER_TEMP/wasi-sdk"
       - run: npm ci
-      - run: WASI_SDK="$RUNNER_TEMP/wasi-sdk" ./build.sh
+      - run: WASI_SDK="$RUNNER_TEMP/wasi-sdk" ./build.sh ../dtl --locked
       - run: npm run check-types
       - run: npm test
-      # A version with a hyphen is not finished. Without a tag of its own, everyone
-      # would get it.
-      - name: Publish
+      - run: npm pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: dtl-js/dtl-js-*.tgz
+
+  # Apart from the build, so that nothing that npm installs can change a release.
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          # publish.sh compares this with the tag.
+          echo "$GITHUB_SHA" > release/COMMIT
+          (cd release && sha256sum -- * > SHA256SUMS)
+          # A tag that was moved can have a draft from before.
+          if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true ]; then
+              gh release delete "$GITHUB_REF_NAME" --yes
+          fi
+          # A version with a hyphen, such as v7.0.0-rc1, is not finished. This keeps GitHub
+          # from showing it as the latest one.
           case "$GITHUB_REF_NAME" in
-              *-*) npm publish --tag next ;;
-              *) npm publish ;;
+              *-*) kind=--prerelease ;;
+              *) kind= ;;
           esac
+          gh release create "$GITHUB_REF_NAME" release/* --draft $kind --generate-notes \
+            --title "dtl-js ${GITHUB_REF_NAME#v}"
