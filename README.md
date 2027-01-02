@@ -256,7 +256,7 @@ This table shows the time for 100,000 rows of four fields. We used Node 22 on a 
 
 - **The `dtl` and `dtlr` commands** transform files and let you try expressions. In DTL 7, they
   are not part of this package. Get them from [ionzero/dtl](https://github.com/ionzero/dtl#the-commands).
-- **Your editor:** [dtl-editors](https://github.com/ionzero/dtl-editors) has colors and snippets
+- **Your editor:** [dtl-highlighters](https://github.com/ionzero/dtl-highlighters) has colors and snippets
   for VS Code, Sublime Text, TextMate and Vim.
 
 ## Get help
