@@ -1,8 +1,8 @@
 # Builds and tests the package when a version is tagged, such as v7.0.0 or
 # v7.0.0-rc1. This publishes nothing.
 #
-# The result is a draft on the Releases page. To put it on npm, somebody runs publish.sh
-# in the dtl repository. GitHub has no password or permission for that.
+# The result is a draft on the Releases page. To put it on npm, somebody runs publish.sh.
+# GitHub has no password or permission for that.
 #
 # "Run workflow" on the Actions page is a rehearsal: the package is then below the summary
 # of the run, and there is no draft.
@@ -23,39 +23,22 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: dtl-js
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: dtl-js
-      # The DTL that belongs to this package. From its tag, so that all packages can be
-      # built and tested before one of them is published.
-      - name: Find the version of DTL
-        id: core
-        run: |
-          version=$(sed -n 's/^dtl = .*version = "\([^"]*\)".*/\1/p' core/Cargo.toml)
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
-        with:
-          repository: ionzero/dtl
-          ref: refs/tags/${{ steps.core.outputs.tag }}
-          path: dtl
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: rustup target add wasm32-wasip1
       - run: .github/install-wasi-sdk.sh "$RUNNER_TEMP/wasi-sdk"
       - run: npm ci
-      - run: WASI_SDK="$RUNNER_TEMP/wasi-sdk" ./build.sh ../dtl --locked
+      - run: WASI_SDK="$RUNNER_TEMP/wasi-sdk" ./build.sh
       - run: npm run check-types
       - run: npm test
       - run: npm pack
       - uses: actions/upload-artifact@v7
         with:
           name: package
-          path: dtl-js/dtl-js-*.tgz
+          path: dtl-js-*.tgz
 
   # Apart from the build, so that nothing that npm installs can change a release.
   draft:

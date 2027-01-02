@@ -147,6 +147,10 @@ DTL.prepare = (data) => new Prepared(data);
 DTL.host_control = (data) => new HostControl(data);
 DTL.Error = DTLError;
 DTL.version = version;
+Object.defineProperty(DTL, 'core_version', {
+    enumerable: true,
+    get: () => get_instance().request(['core_version']).result,
+});
 
 // The name that this had before DTL 4.1.
 DTL.apply_transform = DTL.apply;

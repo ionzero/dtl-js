@@ -109,7 +109,7 @@ dependencies = [
 
 [[package]]
 name = "dtl-js"
-version = "7.0.0-rc1"
+version = "0.0.0"
 dependencies = [
  "dtl-rs",
  "serde_json",

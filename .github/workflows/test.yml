@@ -1,4 +1,4 @@
-# Tests every change with the newest DTL from its repository.
+# Tests every change, with the published DTL that core/Cargo.toml asks for.
 name: Test
 
 on:
@@ -12,32 +12,22 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: dtl-js
     steps:
-      # build.sh wants the two repositories next to each other.
       - uses: actions/checkout@v7
-        with:
-          path: dtl-js
-      - uses: actions/checkout@v7
-        with:
-          repository: ionzero/dtl
-          path: dtl
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: rustup target add wasm32-wasip1
       - run: .github/install-wasi-sdk.sh "$RUNNER_TEMP/wasi-sdk"
       - run: npm ci
-      - run: WASI_SDK="$RUNNER_TEMP/wasi-sdk" ./build.sh ../dtl
+      - run: WASI_SDK="$RUNNER_TEMP/wasi-sdk" ./build.sh
       - run: npm run check-types
       # This has a browser, and the test of a page uses it.
       - run: npm test
       - uses: actions/upload-artifact@v7
         with:
           name: dist
-          path: dtl-js/dist
+          path: dist
 
   # The files are the same everywhere, so only the tests have to run on each.
   test:

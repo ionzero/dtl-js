@@ -23,7 +23,7 @@ pub fn perform(message: Value) -> Value {
 
 fn dispatch(name: &str, message: &Array) -> Result<Value, Error> {
     match name {
-        "version" => return Ok(Value::text(env!("CARGO_PKG_VERSION"))),
+        "core_version" => return Ok(Value::text(dtl::VERSION)),
         "new_engine" => return Ok(handle_value(handles::add_engine(new_engine()))),
         "free_engine" => handles::free_engine(number(message, 1)),
         "prepare" => return Ok(handle_value(handles::add_prepared(value(message, 1)))),

@@ -11,31 +11,41 @@ are also there.
 2. Add the WebAssembly target to Rust: `rustup target add wasm32-wasip1`.
 3. Install the [WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases), version 35 or
    later. Set `WASI_SDK` to its folder.
-4. Put the `dtl` repository in the same folder as this repository.
-5. Build the package and test it:
+4. Build the package and test it:
 
 ```sh
-npm install && ./build.sh ../dtl && npm test && npm run check-types
+npm ci && ./build.sh && npm test && npm run check-types
 ```
 
-## The versions of the dependencies
+## Change the version of DTL
 
-`core/Cargo.lock` has the exact version of each Rust package. It must be in the repository. If
-it is missing or incomplete, the release does not build, and `publish.sh` refuses to publish.
+This package has one exact version of DTL, which comes from crates.io. `core/Cargo.lock` has the exact
+version of each Rust package. The build does not use other versions.
 
-Use the same versions as `dtl`. After the dependencies of `dtl` change:
+To use a different version of DTL, after it is published:
 
-1. Copy its lock file: `cp ../dtl/Cargo.lock core/Cargo.lock`.
-2. Run `./build.sh ../dtl`. This removes what is not necessary, and adds what is missing.
-3. Examine the changes in the lock file, and commit it.
+1. Run `./update-core.sh 7.0.1`, with the correct version.
+2. Examine the changes, and then build the package and test it.
+3. Commit the changes.
+
+To try a change to DTL that is not published, put the `dtl` repository in the same folder as
+this repository, and run `./build.sh ../dtl`. This does not change `core/Cargo.lock`, but it changes the
+transforms in `test/conformance`.
 
 ## Release a version
 
-All packages of DTL are released together. The `dtl` repository has the instructions, in
-`docs/development.md`, and the scripts `set-version.py` and `publish.sh`.
+The first two numbers of the version must be those of the DTL in the package. The last number
+is for this repository, and does not depend on that of DTL.
 
-A tag in this repository only makes a draft on the Releases page. GitHub cannot publish the
-package on npm. A person does that with `publish.sh`.
+1. Change the version: `npm version --no-git-tag-version 7.0.1`, with the correct version.
+2. Commit the changes and push them.
+3. Tag the commit, for example `v7.0.1`, and push the tag.
+4. Wait until there is a draft on the Releases page, and examine it.
+5. Run `./publish.sh --dry-run 7.0.1`. It does all the checks, and shows the commands.
+6. Run `./publish.sh 7.0.1`. It asks before it publishes.
+
+GitHub cannot publish the package on npm. It has no password, token or permission for it. Do
+not add one. `publish.sh` uses your login, thus run `npm login` and `gh auth login` first.
 
 A version with a hyphen, for example `7.0.0-rc1`, gets the tag `next` on npm. Users get it
 only with `npm install dtl-js@next`.

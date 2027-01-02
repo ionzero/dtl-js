@@ -77,6 +77,9 @@ declare class DTL {
     /** The version of this package. */
     static readonly version: string;
 
+    /** The version of the DTL core that is in this package. */
+    static readonly core_version: string;
+
     static readonly Error: typeof DTL.DTLError;
 }
 
